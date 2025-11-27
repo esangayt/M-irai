@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+{% if categoria_actual %}{{ categoria_actual.nombre }} - {% endif %}Productos - {{ config.nombre_empresa }}
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <!-- Sidebar de Filtros -->
+        <div class="col-lg-3">
+            <div class="filter-sidebar sticky-top" style="top: 20px;">
+                <h4 class="mb-3"><i class="fas fa-filter"></i> Filtros</h4>
+
+                <form method="get" id="filterForm">
+                    <!-- Categorías -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold">Categorías</h6>
+                        <div class="list-group">
+                            <a href="{% url 'product:producto_list' %}"
+                               class="list-group-item list-group-item-action {% if not categoria_actual %}active{% endif %}">
+                                Todas las categorías
+                            </a>
+                            {% for cat in categorias %}
+                            <a href="{% url 'product:producto_list_categoria' cat.slug %}"
+                               class="list-group-item list-group-item-action {% if categoria_actual.slug == cat.slug %}active{% endif %}">
+                                {{ cat.nombre }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Características -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold">Características</h6>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="entrega_inmediata"
+                                   id="entrega_inmediata" value="1"
+                                   {% if filtros_activos.entrega_inmediata %}checked{% endif %}
+                                   onchange="this.form.submit()">
+                            <label class="form-check-label" for="entrega_inmediata">
+                                <i class="fas fa-shipping-fast text-success"></i> Entrega Inmediata
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="a_pedido"
+                                   id="a_pedido" value="1"
+                                   {% if filtros_activos.a_pedido %}checked{% endif %}
+                                   onchange="this.form.submit()">
+                            <label class="form-check-label" for="a_pedido">
+                                <i class="fas fa-clock text-warning"></i> A Pedido
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="en_oferta"
+                                   id="en_oferta" value="1"
+                                   {% if filtros_activos.en_oferta %}checked{% endif %}
+                                   onchange="this.form.submit()">
+                            <label class="form-check-label" for="en_oferta">
+                                <i class="fas fa-tag text-danger"></i> En Oferta
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Ordenamiento -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold">Ordenar por</h6>
+                        <select class="form-select" name="orden" onchange="this.form.submit()">
+                            <option value="-fecha_creacion" {% if filtros_activos.orden == '-fecha_creacion' %}selected{% endif %}>
+                                Más recientes
+                            </option>
+                            <option value="precio" {% if filtros_activos.orden == 'precio' %}selected{% endif %}>
+                                Precio: menor a mayor
+                            </option>
+                            <option value="-precio" {% if filtros_activos.orden == '-precio' %}selected{% endif %}>
+                                Precio: mayor a menor
+                            </option>
+                            <option value="nombre" {% if filtros_activos.orden == 'nombre' %}selected{% endif %}>
+                                Nombre: A-Z
+                            </option>
+                            <option value="-nombre" {% if filtros_activos.orden == '-nombre' %}selected{% endif %}>
+                                Nombre: Z-A
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Botón para limpiar filtros -->
+                    <a href="{% if categoria_actual %}{% url 'product:producto_list_categoria' categoria_actual.slug %}{% else %}{% url 'product:producto_list' %}{% endif %}"
+                       class="btn btn-outline-secondary w-100">
+                        <i class="fas fa-times"></i> Limpiar Filtros
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Listado de Productos -->
+        <div class="col-lg-9">
+            <!-- Título de la página -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold">
+                        {% if categoria_actual %}
+                        {{ categoria_actual.nombre }}
+                        {% else %}
+                        Todos los Productos
+                        {% endif %}
+                    </h2>
+                    <p class="text-muted">
+                        {% if page_obj %}
+                        Mostrando {{ page_obj.start_index }} - {{ page_obj.end_index }} de {{ page_obj.paginator.count }} productos
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Grid de Productos -->
+            {% if productos %}
+            <div class="row g-4">
+                {% for producto in productos %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card product-card border-0 shadow-sm">
+                        <a href="{% url 'product:producto_detail' producto.slug %}">
+                            {% if producto.imagen_principal %}
+                            <img src="{{ producto.imagen_principal.url }}"
+                                 class="card-img-top product-img"
+                                 alt="{{ producto.nombre }}">
+                            {% else %}
+                            <div class="card-img-top product-img bg-secondary d-flex align-items-center justify-content-center">
+                                <i class="fas fa-image fa-3x text-white"></i>
+                            </div>
+                            {% endif %}
+                        </a>
+                        <div class="card-body">
+                            <!-- Badges -->
+                            <div class="mb-2">
+                                {% if producto.en_oferta %}
+                                <span class="badge bg-danger badge-custom">
+                                    <i class="fas fa-tag"></i> Oferta
+                                </span>
+                                {% endif %}
+                                {% if producto.entrega_inmediata %}
+                                <span class="badge bg-success badge-custom">
+                                    <i class="fas fa-shipping-fast"></i> Entrega Inmediata
+                                </span>
+                                {% endif %}
+                                {% if producto.a_pedido %}
+                                <span class="badge bg-warning text-dark badge-custom">
+                                    <i class="fas fa-clock"></i> A Pedido
+                                </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Categoría -->
+                            <span class="badge bg-secondary mb-2">{{ producto.categoria.nombre }}</span>
+
+                            <!-- Nombre del producto -->
+                            <h5 class="card-title">
+                                <a href="{% url 'product:producto_detail' producto.slug %}"
+                                   class="text-decoration-none text-dark">
+                                    {{ producto.nombre|truncatewords:6 }}
+                                </a>
+                            </h5>
+
+                            <!-- Descripción corta -->
+                            {% if producto.descripcion_corta %}
+                            <p class="card-text text-muted small">
+                                {{ producto.descripcion_corta|truncatewords:12 }}
+                            </p>
+                            {% endif %}
+
+                            <!-- Código SKU -->
+                            {% if producto.codigo_sku %}
+                            <p class="text-muted small mb-2">
+                                <i class="fas fa-barcode"></i> SKU: {{ producto.codigo_sku }}
+                            </p>
+                            {% endif %}
+
+                            <!-- Precio y botón -->
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <div>
+                                    {% if producto.en_oferta and producto.precio_oferta %}
+                                    <span class="price-old">${{ producto.precio }}</span><br>
+                                    <span class="price">${{ producto.precio_oferta }}</span>
+                                    {% else %}
+                                    <span class="price">${{ producto.precio }}</span>
+                                    {% endif %}
+                                </div>
+                                <a href="{% url 'product:producto_detail' producto.slug %}"
+                                   class="btn btn-primary btn-sm">
+                                    Ver más <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Paginación -->
+            {% if is_paginated %}
+            <nav aria-label="Paginación de productos" class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                            {{ num }}
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <!-- Sin resultados -->
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle fa-3x mb-3"></i>
+                <h4>No se encontraron productos</h4>
+                <p>Intenta ajustar los filtros o busca otro término.</p>
+                <a href="{% url 'product:producto_list' %}" class="btn btn-primary">
+                    Ver todos los productos
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

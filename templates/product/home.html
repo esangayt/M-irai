@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ config.nombre_empresa }} - Catálogo de Productos{% endblock %}
+
+{% block content %}
+<!-- Banner Principal -->
+{% if config.banner_activo %}
+<div class="banner text-center" {% if config.banner_imagen %}style="background-image: url('{{ config.banner_imagen.url }}'); background-size: cover; background-position: center;"{% endif %}>
+    <div class="container">
+        <h1 class="display-4 fw-bold">{{ config.banner_titulo }}</h1>
+        {% if config.banner_subtitulo %}
+        <p class="lead">{{ config.banner_subtitulo }}</p>
+        {% endif %}
+        <a href="{% url 'product:producto_list' %}" class="btn btn-light btn-lg mt-3">
+            Ver Catálogo <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<div class="container my-5">
+    <!-- Productos Destacados -->
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">Productos Destacados</h2>
+        <p class="text-muted">Los mejores productos seleccionados para ti</p>
+    </div>
+
+    {% if productos_destacados %}
+    <div class="row g-4 mb-5">
+        {% for producto in productos_destacados %}
+        <div class="col-md-6 col-lg-3">
+            <div class="card product-card border-0 shadow-sm">
+                <a href="{% url 'product:producto_detail' producto.slug %}">
+                    {% if producto.imagen_principal %}
+                    <img src="{{ producto.imagen_principal.url }}" class="card-img-top product-img"
+                         alt="{{ producto.nombre }}">
+                    {% else %}
+                    <div class="card-img-top product-img bg-secondary d-flex align-items-center justify-content-center">
+                        <i class="fas fa-image fa-3x text-white"></i>
+                    </div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <div class="mb-2">
+                        {% if producto.en_oferta %}
+                        <span class="badge bg-danger badge-custom">
+                            <i class="fas fa-tag"></i> Oferta
+                        </span>
+                        {% endif %}
+                        {% if producto.entrega_inmediata %}
+                        <span class="badge bg-success badge-custom">
+                            <i class="fas fa-shipping-fast"></i> Entrega Inmediata
+                        </span>
+                        {% endif %}
+                        {% if producto.a_pedido %}
+                        <span class="badge bg-warning text-dark badge-custom">
+                            <i class="fas fa-clock"></i> A Pedido
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <span class="badge bg-secondary mb-2">{{ producto.categoria.nombre }}</span>
+
+                    <h5 class="card-title">
+                        <a href="{% url 'product:producto_detail' producto.slug %}"
+                           class="text-decoration-none text-dark">
+                            {{ producto.nombre|truncatewords:5 }}
+                        </a>
+                    </h5>
+
+                    {% if producto.descripcion_corta %}
+                    <p class="card-text text-muted small">{{ producto.descripcion_corta|truncatewords:10 }}</p>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            {% if producto.en_oferta and producto.precio_oferta %}
+                            <span class="price-old">${{ producto.precio }}</span><br>
+                            <span class="price">${{ producto.precio_oferta }}</span>
+                            {% else %}
+                            <span class="price">${{ producto.precio }}</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'product:producto_detail' producto.slug %}"
+                           class="btn btn-primary btn-sm">
+                            Ver más <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle"></i> No hay productos destacados en este momento.
+    </div>
+    {% endif %}
+
+    <!-- Productos Recientes -->
+    {% if productos_recientes %}
+    <div class="text-center mb-5 mt-5">
+        <h2 class="fw-bold">Productos Recientes</h2>
+        <p class="text-muted">Últimas incorporaciones a nuestro catálogo</p>
+    </div>
+
+    <div class="row g-4">
+        {% for producto in productos_recientes %}
+        <div class="col-md-6 col-lg-3">
+            <div class="card product-card border-0 shadow-sm">
+                <a href="{% url 'product:producto_detail' producto.slug %}">
+                    {% if producto.imagen_principal %}
+                    <img src="{{ producto.imagen_principal.url }}" class="card-img-top product-img"
+                         alt="{{ producto.nombre }}">
+                    {% else %}
+                    <div class="card-img-top product-img bg-secondary d-flex align-items-center justify-content-center">
+                        <i class="fas fa-image fa-3x text-white"></i>
+                    </div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <div class="mb-2">
+                        {% if producto.en_oferta %}
+                        <span class="badge bg-danger badge-custom">
+                            <i class="fas fa-tag"></i> Oferta
+                        </span>
+                        {% endif %}
+                        {% if producto.entrega_inmediata %}
+                        <span class="badge bg-success badge-custom">
+                            <i class="fas fa-shipping-fast"></i> Entrega Inmediata
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <span class="badge bg-secondary mb-2">{{ producto.categoria.nombre }}</span>
+
+                    <h5 class="card-title">
+                        <a href="{% url 'product:producto_detail' producto.slug %}"
+                           class="text-decoration-none text-dark">
+                            {{ producto.nombre|truncatewords:5 }}
+                        </a>
+                    </h5>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            {% if producto.en_oferta and producto.precio_oferta %}
+                            <span class="price-old">${{ producto.precio }}</span><br>
+                            <span class="price">${{ producto.precio_oferta }}</span>
+                            {% else %}
+                            <span class="price">${{ producto.precio }}</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'product:producto_detail' producto.slug %}"
+                           class="btn btn-outline-primary btn-sm">
+                            Ver más
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Categorías -->
+    <div class="text-center mb-5 mt-5">
+        <h2 class="fw-bold">Explora por Categorías</h2>
+    </div>
+
+    <div class="row g-4">
+        {% for categoria in categorias %}
+        <div class="col-md-4 col-lg-3">
+            <a href="{% url 'product:producto_list_categoria' categoria.slug %}"
+               class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center h-100 category-card">
+                    {% if categoria.imagen %}
+                    <img src="{{ categoria.imagen.url }}" class="card-img-top" style="height: 150px; object-fit: cover;"
+                         alt="{{ categoria.nombre }}">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title text-dark">{{ categoria.nombre }}</h5>
+                        {% if categoria.descripcion %}
+                        <p class="card-text text-muted small">{{ categoria.descripcion|truncatewords:8 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .category-card {
+        transition: all 0.3s;
+    }
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3) !important;
+    }
+</style>
+{% endblock %}

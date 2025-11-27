@@ -1,0 +1,361 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ producto.nombre }} - {{ config.nombre_empresa }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .gallery-main-image {
+        height: 500px;
+        object-fit: contain;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+
+    .gallery-thumbnail {
+        height: 100px;
+        object-fit: cover;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.3s;
+        border-radius: 5px;
+    }
+
+    .gallery-thumbnail:hover,
+    .gallery-thumbnail.active {
+        border-color: var(--primary-color);
+        transform: scale(1.05);
+    }
+
+    .video-container {
+        position: relative;
+        padding-bottom: 56.25%;
+        height: 0;
+        overflow: hidden;
+    }
+
+    .video-container iframe,
+    .video-container video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'product:home' %}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'product:producto_list' %}">Productos</a></li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'product:producto_list_categoria' producto.categoria.slug %}">
+                    {{ producto.categoria.nombre }}
+                </a>
+            </li>
+            <li class="breadcrumb-item active">{{ producto.nombre }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Galería de Imágenes -->
+        <div class="col-lg-6 mb-4">
+            <!-- Imagen principal -->
+            <div class="mb-3">
+                {% if producto.imagen_principal %}
+                <img src="{{ producto.imagen_principal.url }}"
+                     class="img-fluid gallery-main-image w-100"
+                     alt="{{ producto.nombre }}"
+                     id="mainImage">
+                {% else %}
+                <div class="gallery-main-image w-100 bg-secondary d-flex align-items-center justify-content-center">
+                    <i class="fas fa-image fa-5x text-white"></i>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Miniaturas -->
+            <div class="row g-2">
+                {% if producto.imagen_principal %}
+                <div class="col-3">
+                    <img src="{{ producto.imagen_principal.url }}"
+                         class="img-fluid gallery-thumbnail active w-100"
+                         alt="{{ producto.nombre }}"
+                         onclick="changeImage(this)">
+                </div>
+                {% endif %}
+
+                {% for imagen in producto.imagenes.all %}
+                <div class="col-3">
+                    <img src="{{ imagen.imagen.url }}"
+                         class="img-fluid gallery-thumbnail w-100"
+                         alt="{{ imagen.descripcion }}"
+                         onclick="changeImage(this)">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Información del Producto -->
+        <div class="col-lg-6">
+            <!-- Badges -->
+            <div class="mb-3">
+                {% if producto.en_oferta %}
+                <span class="badge bg-danger">
+                    <i class="fas fa-tag"></i> EN OFERTA
+                </span>
+                {% endif %}
+                {% if producto.entrega_inmediata %}
+                <span class="badge bg-success">
+                    <i class="fas fa-shipping-fast"></i> ENTREGA INMEDIATA
+                </span>
+                {% endif %}
+                {% if producto.a_pedido %}
+                <span class="badge bg-warning text-dark">
+                    <i class="fas fa-clock"></i> A PEDIDO
+                </span>
+                {% endif %}
+                {% if producto.es_destacado %}
+                <span class="badge bg-primary">
+                    <i class="fas fa-star"></i> DESTACADO
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Categoría -->
+            <p class="text-muted mb-2">
+                <a href="{% url 'product:producto_list_categoria' producto.categoria.slug %}"
+                   class="text-decoration-none">
+                    <i class="fas fa-folder"></i> {{ producto.categoria.nombre }}
+                </a>
+            </p>
+
+            <!-- Nombre del producto -->
+            <h1 class="fw-bold mb-3">{{ producto.nombre }}</h1>
+
+            <!-- Código SKU -->
+            {% if producto.codigo_sku %}
+            <p class="text-muted">
+                <i class="fas fa-barcode"></i> SKU: <strong>{{ producto.codigo_sku }}</strong>
+            </p>
+            {% endif %}
+
+            <!-- Precio -->
+            <div class="mb-4">
+                {% if producto.en_oferta and producto.precio_oferta %}
+                <p class="mb-1">
+                    <span class="text-muted text-decoration-line-through" style="font-size: 1.2rem;">
+                        Antes: ${{ producto.precio }}
+                    </span>
+                </p>
+                <p class="mb-0">
+                    <span class="text-success fw-bold" style="font-size: 2.5rem;">
+                        ${{ producto.precio_oferta }}
+                    </span>
+                    <span class="badge bg-danger ms-2" style="font-size: 1rem;">
+                        Ahorro: ${{ producto.ahorro|floatformat:2 }}
+                    </span>
+                </p>
+                {% else %}
+                <p class="mb-0">
+                    <span class="fw-bold" style="font-size: 2.5rem; color: var(--primary-color);">
+                        ${{ producto.precio }}
+                    </span>
+                </p>
+                {% endif %}
+            </div>
+
+            <!-- Descripción corta -->
+            {% if producto.descripcion_corta %}
+            <p class="lead">{{ producto.descripcion_corta }}</p>
+            {% endif %}
+
+            <hr>
+
+            <!-- Características -->
+            <div class="mb-4">
+                <h5 class="fw-bold mb-3">Disponibilidad:</h5>
+                <ul class="list-unstyled">
+                    {% if producto.entrega_inmediata %}
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <strong>Entrega Inmediata</strong> - Disponible para envío inmediato
+                    </li>
+                    {% endif %}
+                    {% if producto.a_pedido %}
+                    <li class="mb-2">
+                        <i class="fas fa-info-circle text-warning"></i>
+                        <strong>A Pedido</strong> - Consultá tiempos de entrega
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="d-grid gap-2">
+                {% if config.whatsapp_activo and config.whatsapp_numero %}
+                <a href="https://wa.me/{{ config.whatsapp_numero }}?text=Hola, estoy interesado en: {{ producto.nombre }} ({{ request.build_absolute_uri }})"
+                   class="btn btn-success btn-lg" target="_blank">
+                    <i class="fab fa-whatsapp"></i> Consultar por WhatsApp
+                </a>
+                {% endif %}
+
+                {% if config.email_contacto %}
+                <a href="mailto:{{ config.email_contacto }}?subject=Consulta sobre {{ producto.nombre }}"
+                   class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-envelope"></i> Consultar por Email
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Compartir en redes -->
+            <div class="mt-4">
+                <p class="mb-2"><strong>Compartir:</strong></p>
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
+                   target="_blank" class="btn btn-outline-primary btn-sm me-2">
+                    <i class="fab fa-facebook"></i>
+                </a>
+                <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ producto.nombre }}"
+                   target="_blank" class="btn btn-outline-info btn-sm me-2">
+                    <i class="fab fa-twitter"></i>
+                </a>
+                <a href="https://wa.me/?text={{ producto.nombre }} - {{ request.build_absolute_uri }}"
+                   target="_blank" class="btn btn-outline-success btn-sm">
+                    <i class="fab fa-whatsapp"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Descripción completa y Videos -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <ul class="nav nav-tabs" id="productTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="description-tab" data-bs-toggle="tab"
+                            data-bs-target="#description" type="button">
+                        <i class="fas fa-info-circle"></i> Descripción
+                    </button>
+                </li>
+                {% if producto.videos.all %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="videos-tab" data-bs-toggle="tab"
+                            data-bs-target="#videos" type="button">
+                        <i class="fas fa-video"></i> Videos
+                    </button>
+                </li>
+                {% endif %}
+            </ul>
+
+            <div class="tab-content border border-top-0 p-4" id="productTabsContent">
+                <!-- Descripción -->
+                <div class="tab-pane fade show active" id="description">
+                    {% if producto.descripcion %}
+                    <div class="product-description">
+                        {{ producto.descripcion|linebreaks }}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No hay descripción detallada disponible.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Videos -->
+                {% if producto.videos.all %}
+                <div class="tab-pane fade" id="videos">
+                    <div class="row g-4">
+                        {% for video in producto.videos.all %}
+                        <div class="col-md-6">
+                            {% if video.titulo %}
+                            <h5>{{ video.titulo }}</h5>
+                            {% endif %}
+
+                            <div class="video-container">
+                                {% if video.url_youtube %}
+                                    {% if 'youtube.com/watch?v=' in video.url_youtube %}
+                                        <iframe src="https://www.youtube.com/embed/{{ video.url_youtube|slice:'32:' }}"
+                                                frameborder="0" allowfullscreen></iframe>
+                                    {% elif 'youtu.be/' in video.url_youtube %}
+                                        <iframe src="https://www.youtube.com/embed/{{ video.url_youtube|slice:'-11:' }}"
+                                                frameborder="0" allowfullscreen></iframe>
+                                    {% else %}
+                                        <iframe src="{{ video.url_youtube }}" frameborder="0" allowfullscreen></iframe>
+                                    {% endif %}
+                                {% elif video.video %}
+                                    <video controls class="w-100">
+                                        <source src="{{ video.video.url }}" type="video/mp4">
+                                        Tu navegador no soporta el elemento de video.
+                                    </video>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Productos Relacionados -->
+    {% if productos_relacionados %}
+    <div class="mt-5">
+        <h3 class="fw-bold mb-4">Productos Relacionados</h3>
+        <div class="row g-4">
+            {% for relacionado in productos_relacionados %}
+            <div class="col-md-6 col-lg-3">
+                <div class="card product-card border-0 shadow-sm">
+                    <a href="{% url 'product:producto_detail' relacionado.slug %}">
+                        {% if relacionado.imagen_principal %}
+                        <img src="{{ relacionado.imagen_principal.url }}"
+                             class="card-img-top product-img"
+                             alt="{{ relacionado.nombre }}">
+                        {% else %}
+                        <div class="card-img-top product-img bg-secondary d-flex align-items-center justify-content-center">
+                            <i class="fas fa-image fa-3x text-white"></i>
+                        </div>
+                        {% endif %}
+                    </a>
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <a href="{% url 'product:producto_detail' relacionado.slug %}"
+                               class="text-decoration-none text-dark">
+                                {{ relacionado.nombre|truncatewords:5 }}
+                            </a>
+                        </h5>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="price">${{ relacionado.precio }}</span>
+                            <a href="{% url 'product:producto_detail' relacionado.slug %}"
+                               class="btn btn-outline-primary btn-sm">
+                                Ver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function changeImage(element) {
+        // Cambiar imagen principal
+        document.getElementById('mainImage').src = element.src;
+
+        // Remover clase active de todas las miniaturas
+        document.querySelectorAll('.gallery-thumbnail').forEach(thumb => {
+            thumb.classList.remove('active');
+        });
+
+        // Agregar clase active a la miniatura clickeada
+        element.classList.add('active');
+    }
+</script>
+{% endblock %}
