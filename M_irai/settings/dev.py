@@ -23,8 +23,8 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR.child('staticfiles')
 STATICFILES_DIRS = [BASE_DIR.child('static')]
 #
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR.child('media')
+# MEDIA_URL = '/media/'
+# MEDIA_ROOT = BASE_DIR.child('media')
 
 CORS_ORIGIN_ALLOW_ALL = True
 CORS_ALLOW_CREDENTIALS = True

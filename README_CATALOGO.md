@@ -178,6 +178,27 @@ Ver archivo: **GUIA_USO_CATALOGO.md**
 5. Marca algunos como destacados
 6. ¡Visita tu catálogo en `http://localhost:8000/`!
 
+## 📚 Configuración con AWS S3
+
+1. Crea un bucket en S3
+2. Configura las credenciales de acceso en tu archivo `.env`
+3. Configura las variables de entorno `AWS_STORAGE_BUCKET_NAME` y `AWS_S3_ENDPOINT_URL` en tu archivo `.env`
+
+### Comandos útiles
+1. Ejecutar en docker: 
+```bash
+docker run --rm -it -p 4566:4566 -p 4510-4559:4510-4559 -e SERVICES=s3 localstack/localstack
+```
+2. Crear bucket:
+```bash
+aws s3 mb s3://media-bucket-local --endpoint-url=http://localhost:4566 --profile=localstack
+```
+
+3. Listar buckets
+```bash
+aws s3 mb s3://media-bucket-local --endpoint-url=http://localhost:4566 --profile=localstack
+```
+
 ---
 
 **¡El sistema está listo para usar!** 🎉

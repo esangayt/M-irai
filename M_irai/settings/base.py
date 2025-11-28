@@ -25,6 +25,7 @@ LOCAL_APPS = [
 ]
 
 THIRD_PARTY_APPS = [
+    "storages",
     "import_export",
     "rest_framework",
     "drf_yasg",
@@ -163,3 +164,38 @@ LOGGING = {
 
 # Create logs directory if it doesn't exist
 os.makedirs(BASE_DIR.child('logs'), exist_ok=True)
+
+# AWS S3 Configuration
+STORAGES = {
+    "default": {
+        "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+        "OPTIONS": {
+            "location": "hospital",
+            "access_key": config('AWS_ACCESS_KEY_ID'),
+            "secret_key": config('AWS_SECRET_ACCESS_KEY'),
+            "bucket_name": config('AWS_BUCKET'),
+            "region_name": config('AWS_DEFAULT_REGION'),
+            "endpoint_url": config('AWS_S3_ENDPOINT_URL'),
+            "signature_version": 's3v4',
+        },
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
+# Sentry (optional)
+SENTRY_DSN = config('SENTRY_DSN', default='')
+if SENTRY_DSN:
+    import sentry_sdk
+    from sentry_sdk.integrations.django import DjangoIntegration
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        integrations=[DjangoIntegration()],
+        traces_sample_rate=0.1,
+        send_default_pii=True,
+        enable_logs=True,
+        profile_lifecycle="trace",
+        profile_session_sample_rate=1.0,
+    )
