@@ -19,7 +19,10 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework import routers
-from packages.product.views import ProductoViewSet, CategoriaViewSet, ConfiguracionSitioViewSet
+
+from customers.models import Client, Domain
+from packages.home.views import ConfiguracionSitioViewSet
+from packages.product.views import ProductoViewSet, CategoriaViewSet
 
 # Router para API REST
 router = routers.DefaultRouter()
@@ -28,6 +31,8 @@ router.register(r'categorias', CategoriaViewSet, basename='categoria')
 router.register(r'configuracion', ConfiguracionSitioViewSet, basename='configuracion')
 
 urlpatterns = [
+    path('', include('packages.health.urls')),
+
     path('admin/', admin.site.urls),
     path('', include('packages.product.urls')),  # URLs del catálogo web
     path('api/', include(router.urls)),  # API REST
@@ -37,3 +42,7 @@ urlpatterns = [
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+
+
+
+

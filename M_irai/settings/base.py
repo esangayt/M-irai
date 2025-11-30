@@ -6,10 +6,17 @@ import os
 BASE_DIR = Path(__file__).ancestor(3)
 
 SECRET_KEY = config("SECRET_KEY")
+BASE_DOMAIN = "localhost"
+PUBLIC_SCHEMA_NAME = "public"
+# django-tenants configuration (OBLIGATORIO)
+TENANT_MODEL = "customers.Client"  # app.Model
+TENANT_DOMAIN_MODEL = "customers.Domain"  # app.Model
 
 # Application definition
 
-DJANGO_APPS = [
+SHARED_APPS  = [
+    "django_tenants",  # mandatory
+    "customers",  # you must list the app where your tenant model resides in
     "jazzmin",
 
     "django.contrib.admin",
@@ -18,24 +25,27 @@ DJANGO_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-]
 
-LOCAL_APPS = [
-    "packages.product",
-]
-
-THIRD_PARTY_APPS = [
     "storages",
     "import_export",
     "rest_framework",
     "drf_yasg",
     "corsheaders",
     "django_filters",
+    "packages.product",
+    "packages.home",
 ]
 
-INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS + THIRD_PARTY_APPS
+TENANT_APPS  = [
+    "packages.product",
+    "packages.health",
+    "packages.home",
+]
+
+INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
 
 MIDDLEWARE = [
+    'django_tenants.middleware.main.TenantMainMiddleware',
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -45,6 +55,11 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+# OBLIGATORIO para django-tenants
+DATABASE_ROUTERS = (
+    'django_tenants.routers.TenantSyncRouter',
+)
 
 ROOT_URLCONF = 'M_irai.urls'
 
