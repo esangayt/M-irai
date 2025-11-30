@@ -4,9 +4,11 @@ from rest_framework import viewsets, filters
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from .models import Producto, Categoria, ConfiguracionSitio
-from .serializers import (ProductoListSerializer, ProductoDetailSerializer,
-                          CategoriaSerializer, ConfiguracionSitioSerializer)
+from .models import Producto, Categoria
+from .serializers import (
+    ProductoListSerializer, ProductoDetailSerializer, CategoriaSerializer
+)
+from ..home.models import ConfiguracionSitio
 
 
 # ============ VISTAS WEB (Templates HTML) ============
@@ -156,16 +158,4 @@ class CategoriaViewSet(viewsets.ReadOnlyModelViewSet):
         categoria = self.get_object()
         productos = Producto.objects.filter(activo=True, categoria=categoria)
         serializer = ProductoListSerializer(productos, many=True, context={'request': request})
-        return Response(serializer.data)
-
-
-class ConfiguracionSitioViewSet(viewsets.ReadOnlyModelViewSet):
-    """API ViewSet para configuración del sitio"""
-    queryset = ConfiguracionSitio.objects.all()
-    serializer_class = ConfiguracionSitioSerializer
-
-    def list(self, request, *args, **kwargs):
-        """Retornar siempre la configuración única"""
-        config = ConfiguracionSitio.get_config()
-        serializer = self.get_serializer(config)
         return Response(serializer.data)

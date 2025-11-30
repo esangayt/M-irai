@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Producto, Categoria, ProductoImagen, ProductoVideo, ConfiguracionSitio
+from .models import Producto, Categoria, ProductoImagen, ProductoVideo
 
 
 class ProductoImagenSerializer(serializers.ModelSerializer):
@@ -50,10 +50,4 @@ class ProductoDetailSerializer(serializers.ModelSerializer):
                   'precio', 'precio_oferta', 'precio_final', 'imagen_principal', 'categoria',
                   'imagenes', 'videos', 'entrega_inmediata', 'a_pedido', 'en_oferta',
                   'es_destacado', 'fecha_creacion']
-
-
-class ConfiguracionSitioSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ConfiguracionSitio
-        fields = '__all__'
 

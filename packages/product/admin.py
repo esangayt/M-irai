@@ -1,7 +1,7 @@
 from django.contrib import admin
 from import_export import resources, fields
 from import_export.admin import ImportExportModelAdmin
-from .models import Producto, Categoria, ProductoImagen, ProductoVideo, ConfiguracionSitio
+from .models import Producto, Categoria, ProductoImagen, ProductoVideo
 
 
 # Recursos para importación/exportación de Excel
@@ -116,36 +116,3 @@ class ProductoVideoAdmin(admin.ModelAdmin):
     search_fields = ('producto__nombre', 'titulo')
 
 
-# Admin de Configuración del Sitio
-@admin.register(ConfiguracionSitio)
-class ConfiguracionSitioAdmin(admin.ModelAdmin):
-    list_display = ('nombre_empresa', 'email_contacto', 'telefono_contacto', 'banner_activo', 'whatsapp_activo', 'anio')
-    fieldsets = (
-        ('Banner Principal', {
-            'fields': ('banner_titulo', 'banner_subtitulo', 'banner_imagen', 'banner_activo')
-        }),
-        ('Redes Sociales', {
-            'fields': ('facebook_url', 'instagram_url', 'twitter_url', 'linkedin_url', 'youtube_url')
-        }),
-        ('WhatsApp', {
-            'fields': ('whatsapp_numero', 'whatsapp_mensaje_default', 'whatsapp_activo')
-        }),
-        ('Información de Contacto', {
-            'fields': ('nombre_empresa', 'email_contacto', 'telefono_contacto', 'direccion')
-        }),
-        ('Footer', {
-            'fields': ('anio',)
-        }),
-        ('SEO', {
-            'fields': ('meta_descripcion', 'meta_keywords'),
-            'classes': ('collapse',)
-        }),
-    )
-
-    def has_add_permission(self, request):
-        # Solo permitir una configuración
-        return not ConfiguracionSitio.objects.exists()
-
-    def has_delete_permission(self, request, obj=None):
-        # No permitir eliminar la configuración
-        return False
