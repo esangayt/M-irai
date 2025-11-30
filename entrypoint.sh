@@ -9,12 +9,11 @@ while ! nc -z $DB_HOST $DB_PORT; do
 done
 echo "PostgreSQL started"
 
-echo "Running migrations..."
-python manage.py migrate --noinput
+echo "Running shared migrations..."
+python manage.py migrate_schemas --shared
 
 echo "Collecting static files..."
 python manage.py collectstatic --noinput
 
 echo "Starting server..."
 exec "$@"
-

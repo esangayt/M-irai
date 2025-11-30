@@ -24,7 +24,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    command: gunicorn --bind 0.0.0.0:8000 --workers 4 --timeout 60 microservice_backend.wsgi:application
+    command: gunicorn --bind 0.0.0.0:8000 --workers 4 --timeout 60 M_irai.wsgi:application
     volumes:
       - .:/app
       - static_volume:/app/staticfiles
@@ -33,13 +33,11 @@ services:
     env_file:
       - .env
     environment:
-      - DJANGO_SETTINGS_MODULE=microservice_backend.settings.dev
+      - DJANGO_SETTINGS_MODULE=M_irai.settings.dev
       - REDIS_HOST=redis
       - REDIS_PORT=6379
     depends_on:
       db:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     networks:
       - backend
