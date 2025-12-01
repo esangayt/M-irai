@@ -1,6 +1,6 @@
 # 🛍️ Catálogo de Productos M-irai
 
-Sistema completo de catálogo web con gestión de productos, importación Excel, filtros avanzados y más.
+Sistema multi client completo de catálogo web con gestión de productos, importación Excel, filtros avanzados y más.
 
 ## ⚡ Inicio Rápido
 
@@ -201,7 +201,51 @@ aws s3 mb s3://media-bucket-local --endpoint-url=http://localhost:4566 --profile
 
 ---
 
+## 🏢 Configuración de Tenants
+
+El sistema utiliza `django-tenants` para soportar multi-tenancy. Esto permite gestionar múltiples esquemas de base de datos para diferentes clientes.
+
+### Configuración Básica
+1. **Modelos de Tenants**:
+   - `Client`: Define los clientes y sus esquemas.
+   - `Domain`: Define los dominios asociados a cada cliente.
+2. **Configuración en `settings`**:
+   - `TENANT_MODEL = "customers.Client"`
+   - `TENANT_DOMAIN_MODEL = "customers.Domain"`
+   - Middleware: `django_tenants.middleware.main.TenantMainMiddleware`
+   - Router de base de datos: `django_tenants.routers.TenantSyncRouter`
+
+### Migraciones
+Ejecuta las migraciones para aplicar los cambios en la base de datos:
+```bash
+python manage.py migrate_schemas --shared
+```
+
+---
+
+## 🐳 Despliegue con Docker
+
+El sistema está preparado para ejecutarse en contenedores Docker. A continuación, se describe cómo configurarlo:
+
+### 1. Construir y Levantar los Contenedores
+```bash
+docker-compose up --build
+```
+
+### 2. Servicios Configurados
+- **Base de Datos**: PostgreSQL con soporte para esquemas de tenants.
+- **Aplicación Web**: Servida con Gunicorn.
+
+### 3. Variables de Entorno
+Asegúrate de configurar las siguientes variables en un archivo `.env`:
+- `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`
+- `DJANGO_SETTINGS_MODULE=M_irai.settings.dev`
+
+### 4. Verificar el Despliegue
+Accede a la aplicación en `http://localhost:8000` y verifica que los tenants estén funcionando correctamente.
+
+---
+
 **¡El sistema está listo para usar!** 🎉
 
 Para más detalles, consulta **GUIA_USO_CATALOGO.md**
-
