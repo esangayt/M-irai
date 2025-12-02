@@ -14,10 +14,13 @@ TENANT_DOMAIN_MODEL = "customers.Domain"  # app.Model
 
 # Application definition
 
-SHARED_APPS  = [
+SHARED_APPS = [
+    "unfold",  # before django.contrib.admin
+    "unfold.contrib.import_export",  # optional, if django-import-export package is used
+
     "django_tenants",  # mandatory
     "customers",  # you must list the app where your tenant model resides in
-    "jazzmin",
+    # "jazzmin",
 
     "django.contrib.admin",
     "django.contrib.auth",
@@ -36,7 +39,7 @@ SHARED_APPS  = [
     "packages.home",
 ]
 
-TENANT_APPS  = [
+TENANT_APPS = [
     "packages.product",
     "packages.health",
     "packages.home",
@@ -197,6 +200,179 @@ STORAGES = {
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
+}
+
+# ============================================================================
+# UNFOLD ADMIN CONFIGURATION
+# ============================================================================
+from django.templatetags.static import static
+
+UNFOLD = {
+    "SITE_TITLE": "M-irai Admin",
+    "SITE_HEADER": "Panel de Administración",
+    "SITE_URL": "/",
+    # "SITE_ICON": {
+    #     "light": lambda request: static("icon-light.svg"),  # SVG o PNG
+    #     "dark": lambda request: static("icon-dark.svg"),
+    # },
+
+    # Configuración de colores y tema
+    # "COLORS": {
+    #     "primary": {
+    #         "50": "250 245 255",
+    #         "100": "243 232 255",
+    #         "200": "233 213 255",
+    #         "300": "216 180 254",
+    #         "400": "192 132 252",
+    #         "500": "168 85 247",
+    #         "600": "147 51 234",
+    #         "700": "126 34 206",
+    #         "800": "107 33 168",
+    #         "900": "88 28 135",
+    #         "950": "59 7 100",
+    #     },
+    # },
+
+    # Estilos y apariencia - HABILITADO
+    # "STYLES": [
+    #     lambda request: static("css/unfold-custom.css"),
+    # ],
+
+    # "SCRIPTS": [
+    #     lambda request: static("js/unfold-custom.js"),
+    # ],
+
+    # Sidebar
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": True,
+        "navigation": [
+            {
+                "title": "Navegación",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Dashboard",
+                        "icon": "dashboard",
+                        "link": lambda request: "/admin/",
+                        "permission": lambda request: request.user.is_authenticated,
+                    },
+                ],
+            },
+            {
+                "title": "Catálogo",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Productos",
+                        "icon": "shopping_bag",
+                        "link": lambda request: "/admin/product/producto/",
+                    },
+                    {
+                        "title": "Categorías",
+                        "icon": "category",
+                        "link": lambda request: "/admin/product/categoria/",
+                    },
+                    {
+                        "title": "Imágenes",
+                        "icon": "image",
+                        "link": lambda request: "/admin/product/productoimagen/",
+                    },
+                    {
+                        "title": "Videos",
+                        "icon": "videocam",
+                        "link": lambda request: "/admin/product/productovideo/",
+                    },
+                ],
+            },
+            {
+                "title": "Configuración",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Sitio Web",
+                        "icon": "settings",
+                        "link": lambda request: "/admin/home/configuracionsitio/",
+                    },
+                    {
+                        "title": "Tenants/Clientes",
+                        "icon": "business",
+                        "link": lambda request: "/admin/customers/client/",
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                ],
+            },
+            {
+                "title": "Sistema",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Usuarios",
+                        "icon": "people",
+                        "link": lambda request: "/admin/auth/user/",
+                    },
+                    {
+                        "title": "Grupos",
+                        "icon": "group",
+                        "link": lambda request: "/admin/auth/group/",
+                    },
+                ],
+            },
+        ],
+    },
+
+    # Tabs y navegación
+    "TABS": [
+        {
+            "models": [
+                "product.producto",
+            ],
+            "items": [
+                {
+                    "title": "Todos los Productos",
+                    "link": lambda request: "/admin/product/producto/",
+                },
+                {
+                    "title": "Destacados",
+                    "link": lambda request: "/admin/product/producto/?es_destacado__exact=1",
+                },
+                {
+                    "title": "En Oferta",
+                    "link": lambda request: "/admin/product/producto/?en_oferta__exact=1",
+                },
+                {
+                    "title": "Entrega Inmediata",
+                    "link": lambda request: "/admin/product/producto/?entrega_inmediata__exact=1",
+                },
+            ],
+        },
+    ],
+
+    # Dashboard y widgets
+    "DASHBOARD_CALLBACK": "M_irai.dashboard.dashboard_callback",
+
+    # Extensiones
+    # "EXTENSIONS": {
+    #     "modeltranslation": {
+    #         "flags": {
+    #             "es": "🇪🇸",
+    #             "en": "🇬🇧",
+    #         },
+    #     },
+    # },
+
+    # Configuraciones adicionales
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": True,
+
+    # Environment badge
+    # "ENVIRONMENT": config("ENVIRONMENT", default="development"),
+
+    # Theme
+    # "THEME": "dark",  # light or dark or auto
 }
 
 # Sentry (optional)
