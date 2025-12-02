@@ -1,0 +1,12 @@
+{% load static %}
+<div class="flex items-center gap-3">
+    <div class="flex-shrink-0">
+        {% if request.user.is_authenticated %}
+            <span class="text-2xl">🏥</span>
+        {% endif %}
+    </div>
+    <div class="flex flex-col">
+        <span class="font-semibold text-base">M-irai</span>
+        <span class="text-xs text-gray-500">Sistema de Gestión</span>
+    </div>
+</div>
